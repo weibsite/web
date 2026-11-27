@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>KidZania 台北 互動室內地圖</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -16,10 +16,11 @@
       </div>
     </main>
 
-    <!-- 螢幕座標覆蓋層（確保固定星號標籤、彈出名稱卡與定位藍點在任何縮放比例都清晰銳利） -->
+    <!-- 螢幕座標覆蓋層（確保固定星號標籤、選取指標、彈出名稱卡與定位藍點在任何縮放比例都清晰銳利） -->
     <div id="overlay-stage">
       <div id="pinned-layer"></div>
       <div id="location-layer"></div>
+      <div id="selected-pin-layer"></div>
       <div id="popup-layer"></div>
     </div>
 
@@ -31,24 +32,27 @@
           <span class="brand-sub">互動地圖</span>
         </div>
 
-        <div class="search-box">
-          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
-          </svg>
-          <input id="search-input" type="search" placeholder="搜尋設施、編號或品牌 (例：tsmc、廁所)" autocomplete="off" />
-          <button id="search-clear" type="button" class="icon-clear hidden" title="清除搜尋" aria-label="清除搜尋">×</button>
-        </div>
+        <div class="top-controls-line">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+            </svg>
+            <input id="search-input" type="search" placeholder="搜尋設施 / 品牌" autocomplete="off" />
+            <button id="search-clear" type="button" class="icon-clear hidden" title="清除搜尋" aria-label="清除搜尋">×</button>
+          </div>
 
-        <div class="hud-actions-row">
-          <button id="btn-starred-drawer" type="button" class="pill-btn star-pill">
-            <span class="star-glyph">★</span>
-            <span>星號標記</span>
-            <span id="starred-count" class="count-badge">0</span>
-          </button>
-          <button id="btn-directory-drawer" type="button" class="pill-btn">
-            <span>設施總覽</span>
-          </button>
+          <div class="hud-actions-row">
+            <button id="btn-starred-drawer" type="button" class="pill-btn star-pill" title="已星號標記的設施">
+              <span class="star-glyph">★</span>
+              <span class="pill-text-desktop">星號標記</span>
+              <span id="starred-count" class="count-badge">0</span>
+            </button>
+            <button id="btn-directory-drawer" type="button" class="pill-btn" title="全部設施清單">
+              <span class="pill-icon-mobile">☰</span>
+              <span class="pill-text-desktop">設施總覽</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -131,7 +135,7 @@
       <div class="zoom-controls">
         <button type="button" id="btn-zoom-in" title="放大" aria-label="放大">+</button>
         <button type="button" id="btn-zoom-out" title="縮小" aria-label="縮小">−</button>
-        <button type="button" id="btn-zoom-fit" title="重設視角" aria-label="適合視窗">
+        <button type="button" id="btn-zoom-fit" title="全圖總覽" aria-label="全圖總覽">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke-linecap="round" stroke-linejoin="round" />
           </svg>

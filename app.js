@@ -44,6 +44,7 @@
     hitboxSvg: document.getElementById("hitbox-svg"),
     pinnedLayer: document.getElementById("pinned-layer"),
     locationLayer: document.getElementById("location-layer"),
+    selectedPinLayer: document.getElementById("selected-pin-layer"),
     popupLayer: document.getElementById("popup-layer"),
 
     searchInput: document.getElementById("search-input"),
@@ -251,18 +252,48 @@
   }
 
   /* ================= Coordinate & Viewport Math ================= */
-  function fitToViewport() {
+  function isMobileViewport() {
+    return (els.viewport.clientWidth || window.innerWidth) <= 640;
+  }
+
+  function fitToViewport(overviewOnly = false) {
     const vw = els.viewport.clientWidth || window.innerWidth;
     const vh = els.viewport.clientHeight || window.innerHeight;
     const fl = DATA.floors[String(state.floor)];
-    const padX = vw < 640 ? 20 : 80;
-    const padY = vw < 640 ? 150 : 120;
+    const mobile = vw <= 640;
+    const padX = mobile ? 16 : 80;
+    const padY = mobile ? 130 : 120;
     const fitScale = Math.min((vw - padX) / fl.width, (vh - padY) / fl.height);
-    state.minScale = Math.max(0.14, fitScale * 0.65);
-    state.scale = Math.max(state.minScale, Math.min(1.5, fitScale));
-    state.panX = (vw - fl.width * state.scale) / 2;
-    state.panY = (vh - fl.height * state.scale) / 2 + (vw < 640 ? 24 : 10);
+    state.minScale = Math.max(0.1, fitScale * 0.65);
+
+    if (mobile && !overviewOnly) {
+      // Start zoomed comfortably on mobile so storefronts, icons & numbers fill ~56% screen height
+      const comfortScale = Math.min(0.48, Math.max(fitScale * 2.6, (vh * 0.55) / fl.height));
+      state.scale = Math.max(state.minScale, comfortScale);
+      const focusX = state.floor === 1 ? 1650 : 2050;
+      const focusY = state.floor === 1 ? 840 : 810;
+      state.panX = vw / 2 - focusX * state.scale;
+      state.panY = vh / 2 - focusY * state.scale - 12;
+      clampPan();
+    } else {
+      state.scale = Math.max(state.minScale, Math.min(1.5, fitScale));
+      state.panX = (vw - fl.width * state.scale) / 2;
+      state.panY = (vh - fl.height * state.scale) / 2 + (mobile ? 8 : 10);
+    }
     applyTransform();
+  }
+
+  function handleZoomFitClick() {
+    if (!isMobileViewport()) {
+      fitToViewport(false);
+      return;
+    }
+    const vw = els.viewport.clientWidth || window.innerWidth;
+    const fl = DATA.floors[String(state.floor)];
+    const fullWidthScale = (vw - 16) / fl.width;
+    // Toggle between full-floor overview and comfortable reading scale on mobile
+    const currentlyOverview = Math.abs(state.scale - fullWidthScale) < 0.03;
+    fitToViewport(!currentlyOverview);
   }
 
   function clampPan() {
@@ -331,9 +362,9 @@
   function hitTestFacility(floorId, mapX, mapY) {
     const list = DATA.facilities.filter((f) => f.floor === floorId);
 
-    // 1. Direct badge circle priority (radius 40px)
+    // 1. Direct badge circle priority (screen-adaptive touch target >= 26px on screen)
     let bestCircle = null;
-    let bestDist = 42;
+    let bestDist = Math.max(40, Math.min(110, 26 / state.scale));
     for (const fac of list) {
       const d = Math.hypot(mapX - fac.x, mapY - fac.y);
       if (d <= bestDist) {
@@ -393,6 +424,10 @@
   function selectFacility(facId, { pan = false } = {}) {
     const fac = facilityMap.get(facId);
     if (!fac) return;
+    if (isMobileViewport()) {
+      closeGpsPanel();
+      if (state.drawerOpen) closeDrawer();
+    }
     if (fac.floor !== state.floor) {
       switchFloor(fac.floor, { fit: false, keepSelection: true });
     }
@@ -406,9 +441,27 @@
   function renderAllOverlays() {
     refreshHitboxClasses();
     renderPinnedChips();
+    renderSelectedPin();
     renderPopup();
     renderLocationMarker();
     renderOverlayPositions();
+  }
+
+  function renderSelectedPin() {
+    if (!state.selectedId) {
+      els.selectedPinLayer.replaceChildren();
+      return;
+    }
+    const fac = facilityMap.get(state.selectedId);
+    if (!fac || fac.floor !== state.floor) {
+      els.selectedPinLayer.replaceChildren();
+      return;
+    }
+    const dot = document.createElement("div");
+    dot.className = "selected-pin-dot";
+    dot.dataset.mapX = fac.x;
+    dot.dataset.mapY = fac.y;
+    els.selectedPinLayer.replaceChildren(dot);
   }
 
   function renderPinnedChips() {
@@ -606,14 +659,25 @@
       el.style.top = `${pt.y}px`;
     });
 
+    const selDot = els.selectedPinLayer.querySelector(".selected-pin-dot");
+    if (selDot) {
+      const pt = mapToScreen(Number(selDot.dataset.mapX), Number(selDot.dataset.mapY));
+      selDot.style.left = `${pt.x}px`;
+      selDot.style.top = `${pt.y}px`;
+    }
+
     const popup = els.popupLayer.querySelector(".facility-popup");
-    if (popup) {
+    if (popup && vw > 640) {
       const pt = mapToScreen(Number(popup.dataset.mapX), Number(popup.dataset.mapY));
       const clampedX = Math.max(145, Math.min(vw - 145, pt.x));
       popup.style.left = `${clampedX}px`;
       popup.style.top = `${pt.y}px`;
       const nearTopHud = pt.y < 230 || (pt.y < 290 && clampedX < 460) || (pt.y < 245 && clampedX > vw - 260);
       popup.classList.toggle("flip-below", nearTopHud && vh > 380);
+    } else if (popup) {
+      popup.style.left = "";
+      popup.style.top = "";
+      popup.classList.remove("flip-below");
     }
 
     const locEl = els.locationLayer.querySelector(".user-location-marker");
@@ -715,6 +779,13 @@
   }
 
   function openDrawer(tab) {
+    if (isMobileViewport()) {
+      closeGpsPanel();
+      if (state.selectedId) {
+        state.selectedId = null;
+        renderAllOverlays();
+      }
+    }
     state.drawerOpen = true;
     state.drawerTab = tab;
     els.drawer.classList.remove("hidden");
@@ -1230,6 +1301,13 @@
   }
 
   function openGpsPanel() {
+    if (isMobileViewport()) {
+      if (state.drawerOpen) closeDrawer();
+      if (state.selectedId) {
+        state.selectedId = null;
+        renderAllOverlays();
+      }
+    }
     els.gpsPanel.classList.remove("hidden");
   }
 
@@ -1269,7 +1347,7 @@
         const dx = e.clientX - dragStart.x;
         const dy = e.clientY - dragStart.y;
         movedDist = Math.max(movedDist, Math.hypot(dx, dy));
-        if (movedDist > 4) {
+        if (movedDist > 8) {
           state.panX = dragStart.panX + dx;
           state.panY = dragStart.panY + dy;
           clampPan();
@@ -1301,7 +1379,7 @@
   });
 
   function handlePointerUpOrCancel(e) {
-    const wasTap = pointers.size === 1 && movedDist <= 6 && e.type === "pointerup";
+    const wasTap = pointers.size === 1 && movedDist <= 10 && e.type === "pointerup";
     pointers.delete(e.pointerId);
     if (pointers.size === 0) {
       dragStart = null;
@@ -1352,7 +1430,7 @@
 
   els.btnZoomIn.addEventListener("click", () => zoomAt(1.25));
   els.btnZoomOut.addEventListener("click", () => zoomAt(1 / 1.25));
-  els.btnZoomFit.addEventListener("click", fitToViewport);
+  els.btnZoomFit.addEventListener("click", handleZoomFitClick);
 
   els.searchInput.addEventListener("input", handleSearch);
   els.searchInput.addEventListener("focus", handleSearch);

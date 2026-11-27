@@ -27,6 +27,7 @@ html, body {
   padding: 0;
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
@@ -101,7 +102,7 @@ html, body {
 }
 
 .hitbox-rect.selected {
-  fill: rgba(245, 158, 11, 0.2);
+  fill: rgba(245, 158, 11, 0.22);
   stroke: rgba(245, 158, 11, 0.95);
 }
 
@@ -117,6 +118,28 @@ html, body {
   inset: 0;
   pointer-events: none;
   overflow: hidden;
+  z-index: 25;
+}
+
+/* 選取位置指標點（行動版底部卡片展開時特別清楚） */
+.selected-pin-dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(245, 158, 11, 0.28);
+  border: 2.5px solid #f59e0b;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+  z-index: 12;
+  animation: selectPulse 1.4s ease-out infinite;
+}
+
+@keyframes selectPulse {
+  0% { transform: translate(-50%, -50%) scale(0.88); }
+  50% { transform: translate(-50%, -50%) scale(1.12); }
+  100% { transform: translate(-50%, -50%) scale(0.88); }
 }
 
 /* 已星號固定的標籤 */
@@ -127,7 +150,7 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: rgba(255, 251, 235, 0.96);
+  background: rgba(255, 251, 235, 0.97);
   border: 1.5px solid #f59e0b;
   color: #78350f;
   padding: 4px 9px 4px 6px;
@@ -163,8 +186,8 @@ html, body {
   border: none;
   background: #fef3c7;
   color: #d97706;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
@@ -192,13 +215,13 @@ html, body {
   font-weight: 700;
 }
 
-/* 點擊後的浮動名稱彈窗 */
+/* 點擊後的浮動名稱彈窗（桌機浮動於位置上方，手機改為底部卡片） */
 .facility-popup {
   position: absolute;
   transform: translate(-50%, calc(-100% - 14px));
   pointer-events: auto;
-  min-width: 220px;
-  max-width: min(320px, calc(100vw - 24px));
+  min-width: 230px;
+  max-width: min(330px, calc(100vw - 24px));
   background: var(--surface-solid);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -244,7 +267,7 @@ html, body {
 
 .popup-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
@@ -303,14 +326,15 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  height: 32px;
-  padding: 0 10px;
+  height: 34px;
+  padding: 0 11px;
   border-radius: 999px;
   border: 1.5px solid #cbd5e1;
   background: #f8fafc;
   color: #64748b;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
+  font-family: inherit;
   cursor: pointer;
   flex-shrink: 0;
   transition: all 0.15s ease;
@@ -361,9 +385,10 @@ html, body {
   background: var(--accent-blue-soft);
   color: #1d4ed8;
   border-radius: 8px;
-  padding: 5px 9px;
-  font-size: 12px;
+  padding: 6px 10px;
+  font-size: 12.5px;
   font-weight: 700;
+  font-family: inherit;
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -377,9 +402,10 @@ html, body {
   background: #f1f5f9;
   color: #475569;
   border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 12px;
+  padding: 6px 12px;
+  font-size: 12.5px;
   font-weight: 600;
+  font-family: inherit;
   cursor: pointer;
 }
 
@@ -501,6 +527,12 @@ html, body {
   color: var(--text);
 }
 
+.top-controls-line {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .search-box {
   position: relative;
   display: flex;
@@ -549,7 +581,6 @@ html, body {
 .hud-actions-row {
   display: flex;
   gap: 6px;
-  margin-top: 8px;
 }
 
 .pill-btn {
@@ -558,7 +589,7 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 31px;
+  height: 32px;
   padding: 0 9px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -567,6 +598,7 @@ html, body {
   font-size: 12.5px;
   font-weight: 700;
   font-family: inherit;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
@@ -579,6 +611,10 @@ html, body {
   background: #eff6ff;
   border-color: #93c5fd;
   color: #1d4ed8;
+}
+
+.pill-icon-mobile {
+  display: none;
 }
 
 .star-pill .star-glyph {
@@ -601,7 +637,7 @@ html, body {
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--shadow-lg);
-  max-height: 310px;
+  max-height: min(320px, 50dvh);
   overflow-y: auto;
   padding: 4px;
 }
@@ -611,10 +647,10 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 9px 10px;
   border-radius: 8px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 13.5px;
 }
 
 .search-item:hover {
@@ -781,8 +817,8 @@ html, body {
   border: none;
   background: #f1f5f9;
   color: #475569;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 8px;
   font-size: 18px;
   line-height: 1;
@@ -807,10 +843,11 @@ html, body {
   background: #fff;
   color: var(--text-muted);
   border-radius: 999px;
-  padding: 4px 10px;
+  padding: 5px 11px;
   font-size: 12px;
   font-weight: 700;
   font-family: inherit;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -905,11 +942,11 @@ html, body {
 .row-star-btn {
   border: none;
   background: transparent;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1;
   color: #cbd5e1;
   cursor: pointer;
-  padding: 4px;
+  padding: 6px;
 }
 
 .row-star-btn.starred {
@@ -964,8 +1001,8 @@ html, body {
 }
 
 .zoom-controls button {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border: none;
   border-right: 1px solid var(--border);
   background: transparent;
@@ -1045,6 +1082,7 @@ html, body {
   height: 10px;
   border-radius: 50%;
   background: #94a3b8;
+  flex-shrink: 0;
 }
 
 .gps-fab.active .gps-fab-dot {
@@ -1062,10 +1100,13 @@ html, body {
   font-size: 17px;
   box-shadow: var(--shadow-md);
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .gps-panel {
   width: min(320px, calc(100vw - 28px));
+  max-height: 60dvh;
+  overflow-y: auto;
   background: var(--surface);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border);
@@ -1141,12 +1182,12 @@ html, body {
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 8px 10px;
+  padding: 9px 10px;
   border: 1px solid var(--border);
   border-radius: 9px;
   background: #ffffff;
   color: var(--text);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
@@ -1176,12 +1217,12 @@ html, body {
 
 .gps-mini-btn {
   flex: 1;
-  padding: 6px 8px;
+  padding: 7px 8px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: #f8fafc;
   color: var(--text-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
@@ -1224,6 +1265,7 @@ html, body {
   right: auto;
   transform: translateX(-50%);
   background: #0f172a;
+  max-width: calc(100vw - 24px);
 }
 
 .loc-dot-mini {
@@ -1239,10 +1281,11 @@ html, body {
   background: #ffffff;
   color: #1e3a8a;
   border-radius: 999px;
-  padding: 3px 9px;
-  font-size: 11.5px;
+  padding: 4px 10px;
+  font-size: 12px;
   font-weight: 800;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .banner-action-btn.secondary {
@@ -1265,51 +1308,238 @@ html, body {
   box-shadow: var(--shadow-md);
   pointer-events: none;
   white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
+/* ================= 手機版（<= 640px）最佳化 ================= */
 @media (max-width: 640px) {
+  /* 1. 超精簡頂部一列控制列（釋放大量地圖視野） */
   #hud-top-left {
-    width: calc(100vw - 146px);
-    top: 10px;
-    left: 10px;
+    top: max(8px, env(safe-area-inset-top));
+    left: 8px;
+    width: calc(100vw - 122px);
   }
+
+  .brand-card {
+    padding: 5px 6px;
+    border-radius: 12px;
+  }
+
+  .brand-title-row {
+    display: none;
+  }
+
+  .top-controls-line {
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .search-icon {
+    left: 8px;
+    width: 14px;
+    height: 14px;
+  }
+
+  #search-input {
+    height: 36px;
+    font-size: 13px;
+    padding: 0 22px 0 26px;
+    border-radius: 9px;
+  }
+
+  .hud-actions-row {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .pill-btn {
+    flex: 0 0 auto;
+    height: 36px;
+    padding: 0 8px;
+    border-radius: 9px;
+    font-size: 12px;
+  }
+
+  .pill-text-desktop {
+    display: none;
+  }
+
+  .pill-icon-mobile {
+    display: inline;
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  /* 2. 右上角精巧橫向樓層切換鍵（與左側搜尋列等高對齊） */
   #hud-top-right {
-    top: 10px;
-    right: 10px;
+    top: max(8px, env(safe-area-inset-top));
+    right: 8px;
   }
+
+  .floor-switcher {
+    padding: 3px;
+    gap: 3px;
+    border-radius: 12px;
+  }
+
   .floor-btn {
-    min-width: 50px;
-    padding: 6px 8px;
+    min-width: 46px;
+    height: 40px;
+    padding: 3px 7px;
+    border-radius: 9px;
   }
+
+  .floor-code {
+    font-size: 14px;
+  }
+
+  .floor-text {
+    display: none;
+  }
+
+  .floor-indicators {
+    margin-top: 1px;
+    min-height: 12px;
+  }
+
+  /* 3. 手機版設施彈窗改為「底部浮動卡片」，避開左側縮放鈕且手指好按 */
+  .facility-popup {
+    position: fixed !important;
+    left: 52px !important;
+    right: 8px !important;
+    top: auto !important;
+    bottom: max(58px, calc(env(safe-area-inset-bottom) + 56px));
+    transform: none !important;
+    min-width: 0;
+    max-width: none;
+    width: auto;
+    border-radius: 16px;
+    padding: 12px 13px;
+    z-index: 43;
+    animation: slideUpCard 0.16s ease-out;
+  }
+
+  .facility-popup::after {
+    display: none;
+  }
+
+  @keyframes slideUpCard {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .popup-name {
+    font-size: 16.5px;
+  }
+
+  .popup-star-btn {
+    height: 38px;
+    padding: 0 13px;
+    font-size: 17px;
+  }
+
+  .popup-checkin-btn,
+  .popup-close-btn {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  /* 4. 固定星號標籤在手機上精巧清晰、星號容易點擊取消 */
+  .pinned-chip {
+    font-size: 11.5px;
+    padding: 3px 8px 3px 4px;
+    gap: 4px;
+  }
+
+  .pinned-star-btn {
+    width: 24px;
+    height: 24px;
+    font-size: 14px;
+  }
+
+  /* 5. 抽屜與定位面板位置對齊 */
   .drawer {
-    top: 142px;
-    left: 10px;
-    width: calc(100vw - 20px);
+    top: max(62px, calc(env(safe-area-inset-top) + 56px));
+    left: 8px;
+    right: 8px;
+    bottom: max(64px, calc(env(safe-area-inset-bottom) + 60px));
+    width: auto;
   }
+
   #hud-bottom-left {
-    left: 10px;
-    bottom: 10px;
+    left: 8px;
+    bottom: max(10px, env(safe-area-inset-bottom));
   }
-  #gps-widget {
-    right: 10px;
-    bottom: 10px;
-    max-width: calc(100vw - 66px);
-  }
-  .gps-fab {
-    max-width: calc(100vw - 118px);
-    padding: 0 12px;
-  }
+
   .zoom-controls {
     flex-direction: column;
   }
+
   .zoom-controls button {
+    width: 36px;
+    height: 36px;
     border-right: none;
     border-bottom: 1px solid var(--border);
   }
+
   .zoom-controls button:last-child {
     border-bottom: none;
   }
+
   .compass-card {
     display: none;
+  }
+
+  #gps-widget {
+    right: 8px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    max-width: calc(100vw - 62px);
+  }
+
+  .gps-fab {
+    height: 40px;
+    max-width: calc(100vw - 114px);
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .gps-expand-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .gps-panel {
+    width: calc(100vw - 60px);
+    max-width: 360px;
+  }
+
+  /* 6. 手機版 Toast 與橫幅各自錯開高度，避免互撞或遮蔽底部卡片 */
+  .floating-banner {
+    top: max(98px, calc(env(safe-area-inset-top) + 92px));
+    right: 8px;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+
+  .floating-banner.picker {
+    top: max(58px, calc(env(safe-area-inset-top) + 52px));
+    bottom: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+  }
+
+  .toast {
+    top: max(58px, calc(env(safe-area-inset-top) + 52px));
+    bottom: auto;
+    font-size: 12.5px;
   }
 }
